@@ -83,6 +83,12 @@ input.ans.bad{border-color:#f0a860}
 .tickrow .tick{flex:1;min-width:0}
 .hear{flex:none;width:56px;border-radius:18px;border:3px solid var(--line);background:#fff;font-size:1.3rem;cursor:pointer}
 .hear:active{transform:translateY(2px)}
+.modenote{text-align:center;color:var(--muted);font-size:.95rem;margin:14px 0 0}
+.parents{margin-top:24px;text-align:center;color:var(--muted);font-size:.95rem;line-height:1.5}
+.parents summary{cursor:pointer;padding:8px}
+.parents input{width:min(100%,420px);font-size:1rem;padding:10px 14px;border-radius:14px;border:2px solid var(--line);margin:0 0 10px}
+.heard{width:100%;min-height:2.4em;text-align:center;font-size:1.25rem;margin-top:12px}
+.need{text-align:center;color:var(--muted);margin:0 0 12px;font-size:1.05rem}
 .msg{text-align:center;font-size:1.3rem;margin-top:16px;min-height:1.6em}
 .answers{text-align:center;font-size:1.5rem;margin-top:6px;line-height:1.7}
 #cv{width:100%;border-radius:24px;background:#dff1ff;touch-action:none;display:block;box-shadow:var(--shadow)}
@@ -100,16 +106,13 @@ input.ans.bad{border-color:#f0a860}
     <h1>✨ Schreib-Training ✨</h1>
     <p class="sub">Was möchtest du üben? 🌸</p>
     <div class="lang-btns">
-      <button class="big" data-lang="en">🇬🇧 Englisch</button>
-      <button class="big" data-lang="en2">🌈 Englisch entdecken</button>
-      <button class="big" data-lang="wald">🌲 Wald-Quiz</button>
+      <button class="big" data-lang="en" data-mode="write">🇬🇧 Englisch</button>
+      <button class="big" data-lang="en" data-mode="speak">🎤 Englisch (Sprechen)</button>
+      <button class="big" data-lang="wald" data-mode="write">🌲 Wald-Quiz</button>
+      <button class="big" data-lang="wald" data-mode="speak">🎤 Wald-Quiz (Sprechen)</button>
+      <button class="big" data-lang="en2" data-mode="write">🌈 Englisch entdecken</button>
     </div>
-    <div class="modes" id="modes">
-      <span>Englisch üben mit:</span>
-      <button class="mode on" id="mWrite" type="button">✏️ Schreiben</button>
-      <button class="mode" id="mSpeak" type="button">🎤 Sprechen</button>
-      <small id="modeNote"></small>
-    </div>
+    <p class="modenote" id="modeNote"></p>
     <label class="opt"><input type="checkbox" id="optMeter" checked> Balken beim Schreiben anzeigen<br><small>(zeigt von Orange bis Grün, wie richtig das Wort schon ist)</small></label>
     <div class="statsbox">
       <div class="stats" id="stats"></div>
@@ -118,7 +121,14 @@ input.ans.bad{border-color:#f0a860}
         <button class="link small" id="resetYes" type="button">Ja</button>
         <button class="link small" id="resetNo" type="button">Nein</button></span>
     </div>
-    <p class="note">Für Eltern: Bei „Englisch“ hört das Kind das deutsche Wort und schreibt oder spricht das englische. „Englisch entdecken“ übt dieselben Wörter anders: Farben und Bilder zuordnen, Zahlen und Hörverstehen. Das „Wald-Quiz“ (Sachunterricht) fragt zum Thema Wald. Beim Wald-Quiz kommt nach 5 Fragen ein Spiel, sonst nach 7 richtigen Antworten. Das Spiel dauert 2 Minuten und ist jederzeit abbrechbar.</p>
+    <details class="parents" id="parents">
+      <summary>🔑 Für Eltern: Spracherkennung (ElevenLabs)</summary>
+      <p>Für das Sprechen kannst du hier deinen ElevenLabs-Schlüssel eintragen (nur Berechtigung „Speech to Text“, mit Guthaben-Limit). Er bleibt in diesem Browser auf diesem Gerät. Beim Sprechen wird die Aufnahme an ElevenLabs geschickt.</p>
+      <input type="password" id="elKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schlüssel einfügen" aria-label="ElevenLabs-Schlüssel">
+      <div><button class="mode" type="button" id="elSave">Speichern</button> <button class="mode" type="button" id="elDel">Löschen</button></div>
+      <p id="elState"></p>
+    </details>
+    <p class="note">Für Eltern: Bei „Englisch“ hört das Kind das deutsche Wort und schreibt oder spricht das englische. Bei den Sprech-Bereichen sagt das Kind die Antwort ins Mikrofon. „Englisch entdecken“ übt dieselben Wörter anders: Farben und Bilder zuordnen, Zahlen und Hörverstehen. Das „Wald-Quiz“ (Sachunterricht) fragt zum Thema Wald. Beim Wald-Quiz kommt nach 5 Fragen ein Spiel, sonst nach 7 richtigen Antworten. Das Spiel dauert 2 Minuten und ist jederzeit abbrechbar.</p>
   </section>
 
   <!-- Aufgaben -->
@@ -518,6 +528,8 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     });
     $('check').classList.add('hidden');
     $('reveal').classList.add('hidden');
+    if ($('mic')) $('mic').classList.add('hidden');
+    if ($('toType')) $('toType').classList.add('hidden');
     $('card').className = 'card ' + (ok ? 'ok' : 'hint');
     $('msg').textContent = ok ? 'Richtig! ✓' : 'Schau genau hin:';
     $('answers').textContent = t.info;
@@ -544,7 +556,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     $('dots').innerHTML = html;
   }
 
-  const speakMode = () => S.lang === 'en' && S.mode === 'speak' && canSpeak;
+  const speakMode = () => (S.lang === 'en' || S.lang === 'wald') && S.mode === 'speak' && canSpeak;
   const DIGITS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
 
   /* ---------- Sprechen: Whisper läuft im Browser (nur beim ersten Mal Download ~40 MB) ---------- */
@@ -585,25 +597,58 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     seven:['7'], eight:['ate','8'], nine:['9'], ten:['10'], zero:['0'], red:['read'], blue:['blew'],
     colour:['color'], gray:['grey'], pupil:['pupils'], boy:['boys'] };
 
-  async function listen(){
-    if (!S.task || S.answered || listening) return;
+  /* ---------- Spracherkennung: ElevenLabs (mit Schlüssel der Eltern), sonst für Englisch das Modell im Browser ---------- */
+  const elKey = () => { try { return localStorage.getItem('elkey') || ''; } catch (e) { return ''; } };
+
+  async function transcribeEleven(blob, lang){
+    const ask = async model => {
+      const f = new FormData();
+      f.append('model_id', model);
+      f.append('language_code', lang === 'en' ? 'eng' : 'deu');
+      f.append('tag_audio_events', 'false');
+      f.append('file', blob, 'aufnahme.' + (blob.type.includes('mp4') ? 'mp4' : 'webm'));
+      return fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': elKey() }, body: f });
+    };
+    let r = await ask('scribe_v2');
+    if (r.status === 400 || r.status === 422) r = await ask('scribe_v1');
+    if (!r.ok){
+      const err = new Error('ElevenLabs ' + r.status);
+      err.status = r.status;
+      throw err;
+    }
+    return (await r.json()).text || '';
+  }
+
+  async function transcribeLocal(blob, modelP){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const asr = await modelP;
+    const ctx2 = new AC();
+    const decoded = await ctx2.decodeAudioData(await blob.arrayBuffer());
+    ctx2.close();
+    const out = await asr(resample(decoded.getChannelData(0), decoded.sampleRate, 16000));
+    return out.text || '';
+  }
+
+  // nimmt auf, bis das Kind fertig ist; gibt den erkannten Text zurück (oder null)
+  async function recordAndRecognise(lang, maxMs, pauseMs){
     stopAll();
-    const btn = $('mic'), inp = $('inp0'), msg = $('msg');
+    const task = S.task, btn = $('mic'), msg = $('msg');
     let diag = $('diag');
     if (!diag){ $('inputs').insertAdjacentHTML('beforeend', '<div class="diag" id="diag"></div>'); diag = $('diag'); }
     const say = s => { diag.textContent = s; };
-    const ans0 = S.task.items[0].ans[0];
-    const accept = [...S.task.items[0].ans, ...(SPEAK_ALT[ans0] || [])].map(normLow);
-    inp.value = ''; msg.textContent = '';
+    msg.textContent = '';
+    if (!elKey() && lang !== 'en'){
+      msg.textContent = 'Zum Sprechen auf Deutsch müssen deine Eltern auf der Startseite den Schlüssel eintragen. Du kannst auch ankreuzen.';
+      return null;
+    }
     listening = true;
     const reset = () => { listening = false; btn.classList.remove('live'); btn.textContent = '🎤 Sprechen'; };
-
     let stream;
     try { stream = await getMic(); }
-    catch (e){ reset(); msg.textContent = 'Das Mikrofon ist gesperrt. Bitte im Browser erlauben (Schloss-Symbol neben der Adresse).'; return; }
+    catch (e){ reset(); msg.textContent = 'Das Mikrofon ist gesperrt. Bitte im Browser erlauben (Schloss-Symbol neben der Adresse).'; return null; }
 
-    const modelP = loadAsr(p => say('Sprachmodell wird geladen … ' + p + ' %'));
-    modelP.catch(() => {});
+    let modelP = null;
+    if (!elKey()){ modelP = loadAsr(p => say('Sprachmodell wird geladen … ' + p + ' %')); modelP.catch(() => {}); }
     const AC = window.AudioContext || window.webkitAudioContext;
     const ac = new AC();
     const an = ac.createAnalyser(); an.fftSize = 1024;
@@ -611,57 +656,156 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     const buf = new Float32Array(an.fftSize);
     const chunks = [], mr = new MediaRecorder(stream);
     mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-    btn.classList.add('live');
-    btn.textContent = '🔴 Sprich jetzt …';
 
-    let speech = false, done = false, maxLvl = 0;
-    const t0 = Date.now();
-    let lastVoice = t0;
-    const finish = () => { if (done) return; done = true; clearInterval(tick); try { mr.stop(); } catch (e) {} };
-    const tick = setInterval(() => {
-      an.getFloatTimeDomainData(buf);
-      let s = 0; for (const v of buf) s += v * v;
-      const rms = Math.sqrt(s / buf.length);
-      maxLvl = Math.max(maxLvl, rms);
-      const now = Date.now();
-      if (rms > 0.02){ speech = true; lastVoice = now; }
-      if (!diag.textContent.startsWith('Sprachmodell')) say('Pegel: ' + '█'.repeat(Math.min(20, Math.round(rms * 120))));
-      if ((speech && now - lastVoice > 900) || now - t0 > 6000) finish();
-    }, 100);
+    let speech = false, maxLvl = 0;
+    await new Promise(resolve => {
+      let done = false;
+      const t0 = Date.now();
+      let lastVoice = t0;
+      const finish = () => { if (done) return; done = true; clearInterval(tick); btn.onclick = null; try { mr.stop(); } catch (e) { resolve(); } };
+      mr.onstop = resolve;
+      mr.start();
+      btn.classList.add('live');
+      btn.textContent = '🔴 Sprich jetzt …';
+      const tick = setInterval(() => {
+        an.getFloatTimeDomainData(buf);
+        let s = 0; for (const v of buf) s += v * v;
+        const rms = Math.sqrt(s / buf.length);
+        maxLvl = Math.max(maxLvl, rms);
+        const now = Date.now();
+        if (rms > 0.02){ speech = true; lastVoice = now; }
+        if (!diag.textContent.startsWith('Sprachmodell')) say('Pegel: ' + '█'.repeat(Math.min(20, Math.round(rms * 120))));
+        if (S.task !== task || (speech && now - lastVoice > pauseMs) || now - t0 > maxMs) finish();
+      }, 100);
+    });
+    ac.close();
+    btn.classList.remove('live');
+    if (S.task !== task){ listening = false; return null; }
+    if (!speech){
+      reset();
+      msg.textContent = 'Ich habe nichts gehört. Sprich etwas lauter und tippe nochmal.';
+      say('Lautester Pegel: ' + Math.round(maxLvl * 1000) / 1000 + ' (zu leise oder falsches Mikrofon)');
+      return null;
+    }
+    btn.textContent = '⏳ Ich überlege …';
+    const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+    try {
+      let text, note = '';
+      if (elKey()){
+        try { text = await transcribeEleven(blob, lang); }
+        catch (e){
+          note = e.status === 401 ? 'Der ElevenLabs-Schlüssel wird nicht angenommen (Berechtigung „Speech to Text“ prüfen).' : 'ElevenLabs ist gerade nicht erreichbar.';
+          if (lang !== 'en') throw new Error(note);
+          text = await transcribeLocal(blob, loadAsr());
+        }
+      } else text = await transcribeLocal(blob, modelP);
+      reset();
+      if (S.task !== task) return null;
+      text = text.replace(/\[.*?\]|\(.*?\)/g, '').trim();
+      say((note ? note + ' ' : '') + 'Verstanden: „' + text + '“');
+      if (!text){ msg.textContent = 'Ich habe nichts verstanden. Tippe nochmal auf das Mikrofon.'; return null; }
+      return text;
+    } catch (e){
+      reset();
+      msg.textContent = 'Die Spracherkennung hat nicht geklappt. Du kannst auch ' + (lang === 'en' ? 'tippen.' : 'ankreuzen.');
+      say('Fehler: ' + (e && e.message || e));
+      return null;
+    }
+  }
 
-    mr.onstop = async () => {
-      ac.close();
-      btn.classList.remove('live');
-      if (!speech){
-        reset();
-        msg.textContent = 'Ich habe nichts gehört. Sprich etwas lauter und tippe nochmal.';
-        say('Lautester Pegel: ' + Math.round(maxLvl * 1000) / 1000 + ' (zu leise oder falsches Mikrofon)');
-        return;
+  async function listen(){
+    if (!S.task || S.answered || listening) return;
+    if (S.lang === 'wald') return listenWald();
+    const inp = $('inp0');
+    const ans0 = S.task.items[0].ans[0];
+    const accept = [...S.task.items[0].ans, ...(SPEAK_ALT[ans0] || [])].map(normLow);
+    inp.value = '';
+    const text = await recordAndRecognise('en', 6000, 900);
+    if (text === null) return;
+    let s = text.toLowerCase().replace(/[^a-z0-9\s'-]/g, '').trim();
+    if (/^\d+$/.test(s) && DIGITS[+s]) s = DIGITS[+s];
+    const ok = accept.includes(normLow(s)) ||
+      (normLow(ans0).length >= 5 && similarity(s, [ans0]) >= 0.8);   // kleine Abweichungen großzügig
+    inp.value = ok ? ans0 : s;
+    if (!s){ $('msg').textContent = 'Ich habe nichts verstanden. Tippe nochmal auf das Mikrofon.'; return; }
+    check();
+  }
+
+  /* ---------- Wald-Quiz zum Sprechen: Stichwörter zählen ---------- */
+  // Pro Frage: wie viele Dinge genannt werden sollen und woran man sie erkennt (Wortteile)
+  const W_SPEAK = {
+    w1: { need: 5, order: true, g: [['Wurzelschicht','wurzel'],['Moosschicht','moos'],['Krautschicht','kraut'],['Strauchschicht','strauch'],['Baumschicht','baum']] },
+    w2: { need: 2, g: [['Kräuter','kräut','kraut'],['Farne','farn'],['Blumen','blum'],['Gräser','gras','gräs']] },
+    w3: { need: 2, g: [['Maulwurf','maulw'],['Regenwurm','regenw'],['Maus','maus','mäus'],['Fuchs','fuchs','füchs'],['Tausendfüßer','tausendf']] },
+    w4a: { need: 2, g: [['Äste','äste','ästen',' ast'],['Zweige','zweig'],['Blätter','blätt','blatt']] },
+    w4b: { need: 2, g: [['Wurzeln','wurzel'],['Stamm','stamm'],['Rinde','rinde'],['Früchte oder Samen','frücht','frucht','samen']] },
+    w5a: { need: 1, g: [['Jahresringe','ring']] },
+    w5b: { need: 1, g: [['Winter','winter']] },
+    w6a: { need: 1, g: [['schützt den Stamm','schütz','schutz']] },
+    w6b: { need: 2, g: [['festhalten','halt','hält',' fest'],['Wasser holen','wasser'],['Nährstoffe holen','nährstoff','nahrung']] },
+    w7: { need: 4, g: [['Buche','buche'],['Birke','birke'],['Eiche','eiche'],['Esche','esche'],['Kastanie','kastanie'],['Linde','linde'],['Ulme','ulme'],['Ahorn','ahorn']] },
+    w8: { need: 1, g: [['spart Wasser','wasser'],['sonst verdurstet er','durst'],['speichert','speicher']] },
+    w90: { need: 1, g: [['dreieckig','dreieck','drei eck']] },
+    w91: { need: 1, g: [['eiförmig','eiförm','ei förm','ei-förm']] },
+    w92: { need: 1, g: [['gefingert','finger']] },
+    w93: { need: 1, g: [['herzförmig','herz']] },
+    w94: { need: 1, g: [['handförmig','hand']] },
+    w10a: { need: 1, g: [['gewellt','well']] },
+    w10b: { need: 1, g: [['gebuchtet','bucht']] },
+    w10c: { need: 2, g: [['Linde','linde'],['Birke','birke'],['Kastanie','kastanie']] },
+    w11a: { need: 1, g: [['Eicheln','eichel']] },
+    w11b: { need: 1, g: [['Bucheckern','bucheck','buch ecker','bucher']] },
+    w11c: { need: 1, g: [['Kastanien','kastanie']] },
+    w12: { need: 1, g: [['Ahorn','ahorn'],['Esche','esche']] },
+    w13: { need: 3, g: [['Tanne','tanne'],['Fichte','fichte'],['Kiefer','kiefer'],['Lärche','lärche','lerche'],['Eibe','eibe']] },
+    w14a: { need: 1, g: [['behalten ihre Nadeln','nadel','blätter','ganze jahr','behalt','nicht ab','nicht verlier']] },
+    w14b: { need: 1, g: [['Lärche','lärche','lerche']] },
+    w15: { need: 2, g: [['Fichtenzapfen hängen',/ficht\S*(?: (?!\S*tann)\S+){0,3} \S*häng/],['Tannenzapfen stehen nach oben',/tann\S*(?: (?!\S*ficht)\S+){0,3} \S*(?:steh|oben|kerze)/]] },
+    w16: { need: 4, g: [['Buntspecht','specht'],['Eichhörnchen','eichhörn','eichhorn'],['Reh',' reh'],['Baummarder','marder'],['Rothirsch','hirsch'],['Eichelhäher','häher'],['Wildschwein','wildschwein'],['Maus','maus','mäus'],['Fuchs','fuchs','füchs']] },
+    w17: { need: 2, g: [['filtert die Luft','luft'],['speichert Wasser','wasser'],['liefert Holz','holz'],['Schutz vor Lawinen','lawine','schutz','schützt']] },
+    w18a: { need: 1, g: [['Sauerstoff','sauerstoff','sauer stoff']] },
+    w18b: { need: 2, g: [['Sonnenenergie','sonne','licht'],['Wasser','wasser'],['Kohlenstoffdioxid','kohlen','co2','co 2']] },
+    w19: { need: 3, g: [['kein Müll','müll','abfall','abfälle'],['kein Feuer','feuer'],['nichts zerstören','zerstör','kaputt','natur','abreiß'],['Schilder beachten','tafel','schild','hinweis'],['Hund anleinen','hund','leine']] }
+  };
+  const spokenText = s => ' ' + s.toLowerCase().replace(/[.,!?;:„“"-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  function matchWald(task, text){
+    const spec = W_SPEAK[task.deckId], t = spokenText(text);
+    if (spec.order){
+      // Reihenfolge zählt: jedes Stockwerk muss nach dem vorigen kommen
+      let at = 0;
+      for (const [label, stem] of spec.g){
+        const i = t.indexOf(stem, at);
+        if (i < 0) break;
+        task.found.add(label);
+        at = i + stem.length;
       }
-      btn.textContent = '⏳ Ich überlege …';
-      try {
-        const asr = await modelP;
-        const ctx2 = new AC();
-        const decoded = await ctx2.decodeAudioData(await new Blob(chunks).arrayBuffer());
-        ctx2.close();
-        const audio = resample(decoded.getChannelData(0), decoded.sampleRate, 16000);
-        const out = await asr(audio);
-        let s = (out.text || '').toLowerCase().replace(/\[.*?\]|\(.*?\)/g, '').replace(/[^a-z0-9\s'-]/g, '').trim();
-        if (/^\d+$/.test(s) && DIGITS[+s]) s = DIGITS[+s];
-        say('Verstanden: „' + s + '“');
-        const ok = accept.includes(normLow(s)) ||
-          (normLow(ans0).length >= 5 && similarity(s, [ans0]) >= 0.8);   // kleine Abweichungen großzügig
-        inp.value = ok ? ans0 : s;
-        reset();
-        if (!s){ msg.textContent = 'Ich habe nichts verstanden. Tippe nochmal auf das Mikrofon.'; return; }
-        check();
-      } catch (e){
-        reset();
-        msg.textContent = 'Die Spracherkennung konnte nicht starten. Beim ersten Mal braucht sie Internet. Du kannst auch tippen.';
-        say('Fehler: ' + (e && e.message || e));
-      }
-    };
-    mr.start();
+    } else spec.g.forEach(([label, ...stems]) => { if (stems.some(x => x instanceof RegExp ? x.test(t) : t.includes(x))) task.found.add(label); });
+    return task.found.size >= Math.min(spec.need, spec.g.length);
+  }
+  async function listenWald(){
+    const task = S.task, spec = W_SPEAK[task.deckId];
+    const text = await recordAndRecognise('de', 20000, 2200);
+    if (text === null || S.task !== task || S.answered) return;
+    $('heard').textContent = '„' + text + '“';
+    if (spec.order) task.found.clear();
+    if (matchWald(task, text)){ finishMulti(true); return; }
+    S.tries++;
+    if (S.tries < 3){
+      $('card').classList.add('hint');
+      $('msg').textContent = spec.order ? 'Fast! Sag alle Stockwerke von unten nach oben 🌈'
+        : task.found.size ? 'Gut! Du hast schon: ' + [...task.found].join(', ') + '. Sag noch mehr 🌈'
+        : 'Fast! Versuch es noch einmal 🌈';
+    } else showSolution();
+  }
+  function renderWaldSpeak(t){
+    const spec = W_SPEAK[t.deckId];
+    t.found = new Set();
+    const need = Math.min(spec.need, spec.g.length);
+    $('inputs').innerHTML = '<p class="need">' + (spec.order ? 'Sag alle Stockwerke der Reihe nach.' : need > 1 ? 'Nenne mindestens ' + need + ' Dinge.' : 'Sag deine Antwort.') + '</p>' +
+      '<button class="mic" id="mic" type="button">🎤 Sprechen</button><div class="heard" id="heard"></div>' +
+      '<button class="reveal" id="toType" type="button">☑️ Lieber ankreuzen</button>';
+    $('mic').addEventListener('click', () => listen());
+    $('toType').addEventListener('click', () => { S.mode = 'write'; releaseMic(); render(); });
   }
 
   function render(){
@@ -680,13 +824,14 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     ).join('');
     if (t.kind === 'multi') renderMulti(t);
     const sp = speakMode();
-    if (sp){
+    if (sp && t.kind === 'multi') renderWaldSpeak(t);
+    else if (sp){
       $('inputs').innerHTML = '<button class="mic" id="mic" type="button">🎤 Sprechen</button>' +
         '<input class="ans" id="inp0" type="text" readonly placeholder="Hier steht, was ich gehört habe" aria-label="Gehört">';
       $('mic').addEventListener('click', listen);
-      loadAsr().catch(() => {});
+      if (!elKey()) loadAsr().catch(() => {});
       $('inputs').insertAdjacentHTML('beforeend', '<button class="reveal" id="toType" type="button">✏️ Lieber tippen</button>');
-      $('toType').addEventListener('click', () => { setMode('write'); render(); });
+      $('toType').addEventListener('click', () => { S.mode = 'write'; releaseMic(); render(); });
       $('prompt').textContent = 'Sage das Wort auf Englisch.';
     }
     $('card').className = 'card';
@@ -1852,9 +1997,10 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   document.querySelectorAll('[data-lang]').forEach(btn => {
     btn.addEventListener('click', () => {
       S.lang = btn.dataset.lang;
+      S.mode = btn.dataset.mode === 'speak' && canSpeak ? 'speak' : 'write';
       S.count = 0;
       S.lastKey = '';
-      $('langlabel').textContent = { en: '🇬🇧 Englisch', en2: '🌈 Englisch entdecken', wald: '🌲 Wald-Quiz' }[S.lang];
+      $('langlabel').textContent = { en: '🇬🇧 Englisch', en2: '🌈 Englisch entdecken', wald: '🌲 Wald-Quiz' }[S.lang] + (S.mode === 'speak' ? ' (Sprechen)' : '');
       show('s-ex');
       nextTask();
     });
@@ -1893,23 +2039,26 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     try { localStorage.setItem('meter', S.meter ? '1' : '0'); } catch (err) {}
   });
 
-  function setMode(m){
-    S.mode = m;
-    if (m === 'write') releaseMic();
-    $('mWrite').classList.toggle('on', m === 'write');
-    $('mSpeak').classList.toggle('on', m === 'speak');
-    try { localStorage.setItem('mode', m); } catch (e) {}
+  function updateSpeakInfo(){
+    const has = !!elKey();
+    $('elState').textContent = has ? '✅ Schlüssel ist auf diesem Gerät gespeichert.' : 'Noch kein Schlüssel gespeichert.';
+    $('modeNote').textContent = !canSpeak ? 'Sprechen geht auf diesem Gerät nicht (kein Mikrofon-Zugriff im Browser).'
+      : has ? 'Sprechen: Die Erkennung läuft über ElevenLabs.'
+      : 'Sprechen: Englisch geht ohne Schlüssel (kleines Modell im Browser). Für das Wald-Quiz bitte unten den Schlüssel eintragen.';
   }
-  try { if (localStorage.getItem('mode') === 'speak' && canSpeak) S.mode = 'speak'; } catch (e) {}
-  setMode(S.mode);
-  if (!canSpeak){
-    $('mSpeak').disabled = true;
-    $('modeNote').textContent = 'Sprechen geht auf diesem Gerät nicht (kein Mikrofon-Zugriff im Browser).';
-  } else {
-    $('modeNote').textContent = 'Beim Sprechen braucht die App das Mikrofon. Beim ersten Mal lädt sie einmalig ein kleines Sprachmodell (ca. 40 MB, Internet nötig).';
-  }
-  $('mWrite').addEventListener('click', () => setMode('write'));
-  $('mSpeak').addEventListener('click', () => setMode('speak'));
+  document.querySelectorAll('[data-mode="speak"]').forEach(b => { b.disabled = !canSpeak; });
+  $('elSave').addEventListener('click', () => {
+    const v = $('elKey').value.trim();
+    if (!v) return;
+    try { localStorage.setItem('elkey', v); } catch (e) {}
+    $('elKey').value = '';
+    updateSpeakInfo();
+  });
+  $('elDel').addEventListener('click', () => {
+    try { localStorage.removeItem('elkey'); } catch (e) {}
+    updateSpeakInfo();
+  });
+  updateSpeakInfo();
   updateStats();
   $('resetStats').addEventListener('click', () => { $('resetStats').classList.add('hidden'); $('resetAsk').classList.remove('hidden'); });
   $('resetNo').addEventListener('click', () => { $('resetAsk').classList.add('hidden'); $('resetStats').classList.remove('hidden'); });
