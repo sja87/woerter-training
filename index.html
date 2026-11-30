@@ -128,7 +128,7 @@ input.ans.bad{border-color:#f0a860}
       <div><button class="mode" type="button" id="elSave">Speichern</button> <button class="mode" type="button" id="elDel">Löschen</button> <button class="mode" type="button" id="elTest">Verbindung testen</button></div>
       <p id="elState"></p>
     </details>
-    <p class="note">Für Eltern: Bei „Englisch“ hört das Kind das deutsche Wort und schreibt oder spricht das englische. Bei den Sprech-Bereichen sagt das Kind die Antwort ins Mikrofon. „Englisch entdecken“ übt dieselben Wörter anders: Farben und Bilder zuordnen, Zahlen und Hörverstehen. Das „Wald-Quiz“ (Sachunterricht) fragt zum Thema Wald. Beim Wald-Quiz kommt nach 5 Fragen ein Spiel, sonst nach 7 richtigen Antworten. Das Spiel dauert 2 Minuten und ist jederzeit abbrechbar.</p>
+    <p class="note">Für Eltern: Bei „Englisch“ hört das Kind das deutsche Wort und schreibt oder spricht das englische. Bei den Sprech-Bereichen sagt das Kind die Antwort ins Mikrofon. „Englisch entdecken“ übt dieselben Wörter anders: Farben und Bilder zuordnen, Zahlen und Hörverstehen. Das „Wald-Quiz“ (Sachunterricht) fragt zum Thema Wald. Beim Wald-Quiz kommt nach 5 Fragen ein Spiel (beim Wald-Quiz zum Sprechen nach 3), sonst nach 7 richtigen Antworten. Das Spiel dauert 2 Minuten und ist jederzeit abbrechbar.</p>
   </section>
 
   <!-- Aufgaben -->
@@ -188,7 +188,8 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
 (function(){
   const $ = id => document.getElementById(id);
   const GOAL_DEFAULT = 7;  // richtige Antworten bis zum Spiel
-  const goal = () => S.lang === 'wald' ? 5 : GOAL_DEFAULT;   // Wald-Quiz: 5 Fragen
+  // Wald-Quiz: 5 Fragen, zum Sprechen nur 3 (bleibt auch so, wenn man zwischendurch aufs Ankreuzen wechselt)
+  const goal = () => S.lang === 'wald' ? (S.speakArea ? 3 : 5) : GOAL_DEFAULT;
   const GAME_SECONDS = 120;
   const PAUSE_MS = 1800;   // Pause zwischen den zwei Wiederholungen
 
@@ -1973,6 +1974,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     btn.addEventListener('click', () => {
       S.lang = btn.dataset.lang;
       S.mode = btn.dataset.mode === 'speak' && canSpeak ? 'speak' : 'write';
+      S.speakArea = S.mode === 'speak';
       S.count = 0;
       S.lastKey = '';
       $('langlabel').textContent = { en: '🇬🇧 Englisch', en2: '🌈 Englisch entdecken', wald: '🌲 Wald-Quiz' }[S.lang] + (S.mode === 'speak' ? ' (Sprechen)' : '');
