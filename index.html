@@ -1770,7 +1770,7 @@ window.AUDIO={"de": {"Acht": "data:audio/mpeg;base64,//NkxAAAAANIAAAAAExBTUVVVVV
     player(x, y, tilt){ SPR_carBody(x, y, 1.15, '#e63946', tilt, G.boost > 0); }
   };
   const GALLOP_CFG = {
-    id: 'gallop', emoji: '🐎', title: 'Waldgalopp!', label: 'Punkte', speed: 290, curve: .45, jump: true, jumpT: .95, boostMul: 1.35, gap: [330, 480], camF: .55, xmax: 1.0, hintT: 7,
+    id: 'gallop', emoji: '🐎', title: 'Waldgalopp!', label: 'Punkte', speed: 290, curve: 0, jump: true, jumpT: .95, boostMul: 1.35, gap: [330, 480], camF: 1, xmax: .95, hintT: 7,
     text: 'Bewege den Finger, um dein Pferd zu lenken. Zum SPRINGEN tippst du aufs Spielfeld, drückst „Springen“ oder die Leertaste. Sammle Äpfel und Möhren und hüpfe über die Zäune!',
     scenery: ['tree', 'tree', 'bush', 'bush'], treeCols: ['#3f9b4a', '#58b35a', '#2f8a5b', '#7bbf4a'], itemCols: ['#e63946'],
     items: [{ k: 'apple', w: 4, role: 'good', row: true }, { k: 'carrot', w: 3, role: 'good', row: true }, { k: 'fence', w: 3.4, role: 'bad' }, { k: 'puddle', w: 1.4, role: 'bad' }, { k: 'turbo', w: 1, role: 'boost' }],
