@@ -2524,51 +2524,93 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       }
     },
 
-    /* Weihnachten 3: Schneemann verrückt anziehen */
+    /* Weihnachten 3: Lebkuchenhaus stapeln */
     {
-      id: 'xman', emoji: '🧣', title: 'Verrückter Schneemann!', unit: 'Sachen',
-      text: 'Tippe aufs Spielfeld und wirf dem Schneemann verrückte Sachen an. Wenn er zu viel anhat, muss er niesen!',
-      init(){ G.items = []; G.pops = []; G.t = 0; G.sneeze = 0; },
-      hud(){ return 'Sachen: ' + G.score; },
-      press(){
-        if (G.sneeze > 0) return;
-        const spot = any([[400,70],[400,125],[370,112],[430,112],[400,185],[355,190],[445,190],[400,260],[330,230],[470,230],[360,285],[440,285]]);
-        G.items.push({ ch: any(['🎩','🥕','👓','🧣','🎀','🍌','🧦','👑','🥄','🎈','🐟','🍩','🩲','🐸','🍕']),
-          x: spot[0] + rnd(-12, 12), y: spot[1] + rnd(-8, 8), t: 0, rot: rnd(-.6, .6), vx: 0, vy: 0 });
-        G.score++;
-        const last = G.items[G.items.length - 1].ch;
-        if (last === '🩲') pop(400, 330, 'Eine Unterhose?! 😂');
-        else if (last === '🐸') pop(400, 330, 'Quaaak!');
-        if (G.items.length >= 10){
-          G.sneeze = 2.0;
-          G.items.forEach(it => { it.vx = rnd(-380, 380); it.vy = rnd(-380, 60); });
-          pop(400, 150, 'HA… HATSCHIII! 🤧');
-        }
+      id: 'xhouse', emoji: '🏠', title: 'Lebkuchenhaus!', unit: 'Etagen',
+      text: 'Tippe aufs Spielfeld (oder Leertaste), dann lässt du die Lebkuchen-Etage fallen. Setze sie genau auf die untere, dann wird dein Haus ganz hoch!',
+      BH: 36,
+      init(){
+        G.tower = [{ x: 400, w: 250 }]; G.cur = { x: 400, w: 250, dir: 1 }; G.cam = 0; G.camT = 0; G.debris = []; G.pops = []; G.t = 0; G.perfect = 0; G.drop = null;
       },
-      key(k){ if (k === ' '){ this.press(); return true; } },
+      hud(){ return 'Etagen: ' + G.score; },
+      press(){ this.release(); },
+      release(){ if (!G.drop) G.drop = { gap: 46, vy: 0 }; },
+      key(k){ if (k === ' ' || k === 'ArrowDown'){ this.release(); return true; } },
+      resolve(){
+        const top = G.tower[G.tower.length - 1], c = G.cur, BH = this.BH;
+        const tl = top.x - top.w / 2, tr = top.x + top.w / 2, cl = c.x - c.w / 2, cr = c.x + c.w / 2;
+        const l = Math.max(tl, cl), r = Math.min(tr, cr), ov = r - l;
+        const yTop = 330 - (G.tower.length + 1) * BH;
+        if (ov <= 6){
+          G.debris.push({ x: c.x, y: yTop, w: c.w, vy: 0, rot: 0, vr: rnd(-3, 3) });
+          pop(c.x, 140, any(['Daneben!', 'Nochmal!', 'Huch!']));
+        } else {
+          let nx, nw;
+          if (Math.abs(c.x - top.x) < 8){
+            nx = top.x; nw = c.w; G.perfect++;
+            sparkle(nx, 330 - G.tower.length * BH + G.cam, ['#ffd166', '#fff', '#ff8fb8']); pop(nx, 120, 'Perfekt! ✨');
+            if (G.perfect % 3 === 0) nw = Math.min(260, nw + 26);
+          } else {
+            nw = Math.max(ov, 70); nx = (l + r) / 2;
+            if (cl < tl) G.debris.push({ x: (cl + tl) / 2, y: yTop, w: tl - cl, vy: 0, rot: 0, vr: rnd(-3, -1) });
+            if (cr > tr) G.debris.push({ x: (tr + cr) / 2, y: yTop, w: cr - tr, vy: 0, rot: 0, vr: rnd(1, 3) });
+          }
+          G.tower.push({ x: nx, w: nw });
+          G.score = G.tower.length - 1;
+          if (G.score % 10 === 0) pop(400, 110, 'Wow, ' + G.score + ' Etagen!');
+          c.w = nw;
+        }
+        c.x = c.dir > 0 ? c.w / 2 + 30 : 770 - c.w / 2;
+        G.camT = Math.max(0, (G.tower.length) * BH - 170);
+      },
       update(dt){
         G.t += dt;
-        G.items.forEach(it => { it.t = Math.min(1, it.t + dt * 4); });
-        if (G.sneeze > 0){
-          G.sneeze -= dt;
-          G.items.forEach(it => { it.x += it.vx * dt; it.y += it.vy * dt; it.vy += 500 * dt; it.rot += dt * 8; });
-          if (G.sneeze <= 0) G.items = [];
+        const c = G.cur, speed = 170 + Math.min(230, G.score * 9);
+        if (G.drop){
+          G.drop.vy += 1800 * dt; G.drop.gap -= G.drop.vy * dt;
+          if (G.drop.gap <= 0){ G.drop = null; this.resolve(); }
+        } else {
+          c.x += c.dir * speed * dt;
+          if (c.x > 770 - c.w / 2){ c.x = 770 - c.w / 2; c.dir = -1; }
+          if (c.x < 30 + c.w / 2){ c.x = 30 + c.w / 2; c.dir = 1; }
         }
-        updatePops(dt);
+        G.cam += (G.camT - G.cam) * Math.min(1, dt * 4);
+        G.debris.forEach(d => { d.vy += 900 * dt; d.y += d.vy * dt; d.rot += d.vr * dt; });
+        G.debris = G.debris.filter(d => d.y < 460);
+        updateParts(dt); updatePops(dt);
+      },
+      block(x, y, w, i){
+        const BH = this.BH;
+        rrect(x - w / 2, y, w, BH, 6, '#a9672f');
+        rrect(x - w / 2, y + BH - 8, w, 8, 4, '#8f5223');
+        rrect(x - w / 2 + 2, y + 2, w - 4, 7, 4, '#c98a4c');
+        for (let k = x - w / 2 + 9; k < x + w / 2 - 4; k += 18) ell(k, y + 3, 10, 8, '#fff');          // Zuckerguss
+        const cols = ['#e63946', '#2fb36d', '#3a7bd5', '#ffd23f'];
+        const n = Math.max(1, Math.floor(w / 52));
+        for (let k = 0; k < n; k++){
+          const cx = x - w / 2 + (k + .5) * w / n;
+          if ((i + k) % 3 === 1){ rrect(cx - 13, y + 12, 26, 18, 3, '#6b3f1d'); rrect(cx - 10, y + 15, 20, 12, 2, '#ffe9a0'); }
+          else { ell(cx, y + 21, 6, 6, cols[(i + k) % 4]); ell(cx - 2, y + 19, 2, 2, 'rgba(255,255,255,.7)'); }
+        }
       },
       draw(){
-        winterSky(G.t, '#7fa8e0', '#dcebff');
-        const wob = G.sneeze > 1.4 ? Math.sin(G.t * 50) * 8 : 0;
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#b8cbe6'; ctx.lineWidth = 3;
-        [[270, 72], [188, 52], [112, 38]].forEach(([y, r]) => { ctx.beginPath(); ctx.arc(400 + wob, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
-        ctx.fillStyle = '#333';
-        [[386, 102], [414, 102], [400, 172], [400, 198]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x + wob, y, 5, 0, Math.PI * 2); ctx.fill(); });
-        ctx.beginPath(); ctx.arc(400 + wob, 120, 14, .2, Math.PI - .2); ctx.strokeStyle = '#333'; ctx.stroke();
-        G.items.forEach(it => {
-          const fly = G.sneeze > 0 ? 1 : it.t;
-          emojiAt(it.ch, 400 + (it.x - 400) * fly, 360 + (it.y - 360) * fly, 52, it.rot);
-        });
-        drawPops();
+        winterSky(G.t, '#1c2a5e', '#6a7fc0');
+        for (let i = 0; i < 24; i++){ ctx.fillStyle = 'rgba(255,255,255,' + (.4 + .4 * Math.sin(G.t * 2 + i)) + ')'; ctx.fillRect((i * 97) % 800, (i * 41) % 150, 2, 2); }
+        ell(690, 62, 34, 34, '#fff6d0'); ell(700, 56, 30, 30, '#1c2a5e');
+        emojiAt('🎄', 60, 300 + G.cam * .2, 80); emojiAt('🎄', 740, 296 + G.cam * .2, 90);
+        const cam = G.cam, BH = this.BH;
+        ctx.fillStyle = '#f4faff'; ctx.fillRect(0, 330 + cam, 800, 80);
+        ctx.fillStyle = '#dfe9f7'; ctx.fillRect(0, 330 + cam, 800, 5);
+        G.tower.forEach((b, i) => this.block(b.x, 330 - (i + 1) * BH + cam, b.w, i));
+        const topY = 330 - G.tower.length * BH + cam, tb = G.tower[G.tower.length - 1];
+        poly([[tb.x - tb.w / 2 - 6, topY], [tb.x + tb.w / 2 + 6, topY], [tb.x, topY - 34]], '#f4faff');           // Dach aus Schnee
+        poly([[tb.x - tb.w / 2 - 6, topY], [tb.x + tb.w / 2 + 6, topY], [tb.x + tb.w / 2 - 2, topY - 7], [tb.x - tb.w / 2 + 2, topY - 7]], '#c7d6ec');
+        G.debris.forEach(d => { ctx.save(); ctx.translate(d.x, d.y + cam + BH / 2); ctx.rotate(d.rot); rrect(-d.w / 2, -BH / 2, d.w, BH, 6, '#a9672f'); ctx.restore(); });
+        const c = G.cur, gap = G.drop ? G.drop.gap : 46 + Math.sin(G.t * 5) * 4;
+        const y = 330 - (G.tower.length + 1) * BH + cam - gap;
+        ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(c.x, y + BH); ctx.lineTo(c.x, 330 - G.tower.length * BH + cam); ctx.stroke(); ctx.setLineDash([]);
+        this.block(c.x, y, c.w, G.tower.length);
+        drawParts(); drawPops();
       }
     },
 
@@ -2635,7 +2677,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
 
   // Reihum in gemischter Reihenfolge: erst kommen alle Spiele dran, dann wird neu gemischt (auch über Neustarts hinweg)
   function pickGame(){
-    const id = drawFrom('games2', GAMES.map(g => g.id), d => {
+    const id = drawFrom('games3', GAMES.map(g => g.id), d => {
       const xm = d.filter(x => x[0] === 'x'), out = d.filter(x => x[0] !== 'x');
       const step = out.length / xm.length;
       xm.forEach((x, k) => out.splice(Math.floor((k + .5) * step) + k, 0, x));
