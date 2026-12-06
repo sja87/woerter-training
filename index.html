@@ -96,16 +96,48 @@ input.ans.bad{border-color:#f0a860}
 .ans.wide{width:min(100%,560px);font-size:1.5rem}
 .check.ready{animation:glow 1.1s ease-in-out infinite;background:linear-gradient(135deg,#ffb347,#ff6fa5);box-shadow:0 0 0 0 rgba(255,111,165,.6),0 6px 18px rgba(255,111,165,.5);transform:scale(1.06)}
 @keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,111,165,.65),0 6px 18px rgba(255,111,165,.5)}70%{box-shadow:0 0 0 18px rgba(255,111,165,0),0 6px 18px rgba(255,111,165,.5)}100%{box-shadow:0 0 0 0 rgba(255,111,165,0),0 6px 18px rgba(255,111,165,.5)}}
-.buddy{position:relative;height:64px;margin:12px auto 0;width:min(100%,420px);border-bottom:3px dashed var(--line);overflow:hidden}
-.bhorse{position:absolute;left:6px;bottom:0;font-size:2.2rem;line-height:1;transform:scaleX(-1);transition:left .18s ease-out;will-change:left}
+.buddy{position:relative;height:88px;margin:12px auto 0;width:min(100%,420px);border-radius:16px;overflow:hidden;background:linear-gradient(#dff1ff,#f3fbff)}
+.buddy::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;border-radius:14px 14px 0 0;
+ background:radial-gradient(circle at 12% 45%,#ff8fb8 0 3px,transparent 4px),radial-gradient(circle at 34% 68%,#fff 0 3px,transparent 4px),radial-gradient(circle at 58% 40%,#ffd166 0 3px,transparent 4px),radial-gradient(circle at 80% 66%,#ff8fb8 0 3px,transparent 4px),radial-gradient(circle at 93% 42%,#fff 0 3px,transparent 4px),
+ repeating-linear-gradient(100deg,#78c150 0 8px,#8ad65e 8px 16px)}
+.buddy::before{content:"🏁";position:absolute;right:8px;bottom:26px;font-size:1.5rem;z-index:1}
+.bhorse{position:absolute;left:6px;bottom:14px;font-size:2.3rem;line-height:1;transform:scaleX(-1);transition:left .22s ease-out;will-change:left;z-index:2}
 .bhorse.hop{animation:bhop .38s ease-out}
 .bhorse.shake{animation:bshake .3s}
-@keyframes bhop{0%{transform:scaleX(-1) translateY(0)}40%{transform:scaleX(-1) translateY(-26px) rotate(8deg)}100%{transform:scaleX(-1) translateY(0)}}
+@keyframes bhop{0%{transform:scaleX(-1) translateY(0)}40%{transform:scaleX(-1) translateY(-24px) rotate(8deg)}100%{transform:scaleX(-1) translateY(0)}}
 @keyframes bshake{25%{transform:scaleX(-1) rotate(-12deg)}75%{transform:scaleX(-1) rotate(12deg)}}
-.fx{position:absolute;bottom:34px;font-size:1.3rem;pointer-events:none;animation:fxup .9s ease-out forwards}
-@keyframes fxup{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-44px) scale(1.25) rotate(18deg)}}
-.fxword{position:absolute;bottom:40px;font-weight:700;color:#b8325f;font-size:1rem;pointer-events:none;animation:fxup 1s ease-out forwards}
-@media (prefers-reduced-motion:reduce){.check.ready{animation:none}.bhorse,.fx,.fxword{animation:none!important;transition:none}}
+.buddy.win{animation:bwin 1.3s ease-out}
+.buddy.win .bhorse{animation:bhop .6s ease-out 2}
+@keyframes bwin{0%{filter:none;box-shadow:0 0 0 0 rgba(255,225,90,0)}25%{filter:brightness(1.4) saturate(1.5);box-shadow:0 0 34px 12px rgba(255,225,90,.95)}100%{filter:none;box-shadow:0 0 0 0 rgba(255,225,90,0)}}
+.fx{position:absolute;bottom:50px;font-size:1.3rem;pointer-events:none;z-index:3;animation:fxup .9s ease-out forwards}
+@keyframes fxup{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-36px) scale(1.25) rotate(18deg)}}
+.fxword{position:absolute;bottom:58px;font-weight:700;color:#b8325f;font-size:1rem;pointer-events:none;z-index:3;animation:fxup 1s ease-out forwards}
+@media (prefers-reduced-motion:reduce){.check.ready,.buddy.win,.buddy.win .bhorse{animation:none}.bhorse,.fx,.fxword{animation:none!important;transition:none}}
+.nl,.piggy,.body,.net{max-width:100%}
+.nl{width:min(100%,560px)}
+.piggy{width:min(100%,300px)}
+.body{width:150px}
+.eq{font-size:2rem;font-weight:700;text-align:center;margin:6px 0 10px;letter-spacing:1px}
+.blank{display:inline-block;min-width:1.6em;border-bottom:4px solid var(--accent);color:var(--accent)}
+.riddle{font-size:1.25rem;line-height:1.5;text-align:center;background:#f5e6fb;border-radius:18px;padding:14px 16px;margin:4px 0 10px}
+.legend{text-align:center;color:var(--muted);font-size:.9rem;margin:6px 0 10px}
+.tab{border-collapse:collapse;margin:6px auto 4px;max-width:100%}
+.tab th,.tab td{border:2px solid var(--ink);padding:10px 8px;min-width:54px;text-align:center;font-size:1.15rem}
+.tab th{background:#f5e6fb}
+.tab td.hole{background:#fff0d9;color:var(--accent);font-weight:700}
+.netlab{display:block;font-weight:700;margin-bottom:6px}
+.choice svg{display:block;margin:0 auto;max-width:100%}
+.mtotal{text-align:center;font-size:2.2rem;font-weight:700;color:var(--accent);margin:4px 0 8px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+@media (max-width:520px){.mgrid{grid-template-columns:repeat(2,1fr)}}
+.mcard{background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.mnote{display:flex;align-items:center;justify-content:center;height:46px;border-radius:6px;font-weight:700;color:#fff;margin:0 auto 8px;width:92%;font-size:1.1rem;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.n200{background:#d9a441}.n100{background:#4a9d6a}.n50{background:#e08a4a}.n20{background:#4f8fd0}.n10{background:#d9574f}.n5{background:#7f8c8d}
+.mcoin{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;font-weight:700;margin:0 auto 8px;border:3px solid #8a7a55;background:#d9c46a;color:#4a3b5c}
+.c2{background:radial-gradient(#e8edf3 55%,#d9a441 56%)}.c1{background:#d9d9e0}
+.mctl{display:flex;align-items:center;justify-content:center;gap:10px}
+.mctl button{width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:1.3rem;cursor:pointer}
+.mctl b{min-width:1.6em;font-size:1.2rem}
 .msg{text-align:center;font-size:1.3rem;margin-top:16px;min-height:1.6em}
 .answers{text-align:center;font-size:1.5rem;margin-top:6px;line-height:1.7}
 #cv{width:100%;border-radius:24px;background:#dff1ff;touch-action:none;display:block;box-shadow:var(--shadow)}
@@ -123,6 +155,7 @@ input.ans.bad{border-color:#f0a860}
     <h1>✨ Schreib-Training ✨</h1>
     <p class="sub">Was möchtest du üben? 🌸</p>
     <div class="lang-btns">
+      <button class="big" data-lang="mathe" data-mode="write">🔢 Mathe</button>
       <button class="big" data-lang="de" data-mode="write">🇩🇪 Deutsch</button>
       <button class="big" data-lang="dik" data-mode="write">📝 Diktat üben</button>
       <button class="big" data-lang="en" data-mode="write">🇬🇧 Englisch</button>
@@ -147,7 +180,7 @@ input.ans.bad{border-color:#f0a860}
       <div><button class="mode" type="button" id="elSave">Speichern</button> <button class="mode" type="button" id="elDel">Löschen</button> <button class="mode" type="button" id="elTest">Verbindung testen</button></div>
       <p id="elState"></p>
     </details>
-    <p class="note">Für Eltern: „Deutsch“ übt die Merkwörter (Liste 3: Advent, Huhn, Käfig …): Das Kind hört das Wort mit Artikel („das Märchen“) und schreibt es. Der Artikel darf mitgeschrieben werden, das Wort allein reicht auch. „Diktat üben“: kurze Sätze mit je zwei Merkwörtern, nach 3 Sätzen kommt ein Spiel. Bei „Englisch“ hört das Kind das deutsche Wort und schreibt oder spricht das englische. Bei den Sprech-Bereichen sagt das Kind die Antwort ins Mikrofon. „Englisch entdecken“ übt dieselben Wörter anders: Farben und Bilder zuordnen, Zahlen und Hörverstehen. Das „Wald-Quiz“ (Sachunterricht) fragt zum Thema Wald. Beim Wald-Quiz kommt nach 5 Fragen ein Spiel (beim Wald-Quiz zum Sprechen nach 3), sonst nach 7 richtigen Antworten (Diktat nach 3). Das Spiel dauert 2 Minuten und ist jederzeit abbrechbar.</p>
+    <p class="note">Für Eltern: „Mathe“ übt den Zahlenraum bis 1000 wie bei „Fit für die Mathe-Arbeit“: Zahlenstrahl, Vorgänger und Nachfolger, Nachbarzehner und Nachbarhunderter, Körper, Würfelnetze, Geld und Beträge sowie Zahlenrätsel. Die Zahlen sind jedes Mal neu. „Deutsch“ übt die Merkwörter (Liste 3: Advent, Huhn, Käfig …): Das Kind hört das Wort mit Artikel („das Märchen“) und schreibt es. Der Artikel darf mitgeschrieben werden, das Wort allein reicht auch. „Diktat üben“: kurze Sätze mit je zwei Merkwörtern, nach 3 Sätzen kommt ein Spiel. Bei „Englisch“ hört das Kind das deutsche Wort und schreibt oder spricht das englische. Bei den Sprech-Bereichen sagt das Kind die Antwort ins Mikrofon. „Englisch entdecken“ übt dieselben Wörter anders: Farben und Bilder zuordnen, Zahlen und Hörverstehen. Das „Wald-Quiz“ (Sachunterricht) fragt zum Thema Wald. Beim Wald-Quiz kommt nach 5 Fragen ein Spiel (beim Wald-Quiz zum Sprechen nach 3), sonst nach 7 richtigen Antworten (Diktat nach 3). Das Spiel dauert 2 Minuten und ist jederzeit abbrechbar.</p>
   </section>
 
   <!-- Aufgaben -->
@@ -307,10 +340,12 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   function typingFx(e){
     const t = S.task, inp = $('inp0');
     if (!t || S.answered || !inp || t.kind !== 'word' || speakMode()) return;
-    const len = inp.value.length, buddy = $('buddy'), horse = $('bhorse');
-    const room = Math.max(40, buddy.clientWidth - 56);
-    // läuft mit jedem Buchstaben ein Stück weiter (Rundlauf), verrät nicht, wie lang das Wort ist
-    horse.style.left = (6 + (len * 30) % room) + 'px';
+    const it = t.items[0], len = inp.value.length, buddy = $('buddy'), horse = $('bhorse');
+    const room = Math.max(40, buddy.clientWidth - 64);
+    // das Pferd läuft nach rechts, je näher die Eingabe an der richtigen Lösung ist; bei der richtigen Eingabe steht es ganz rechts
+    const prog = len ? similarity(inp.value, it.ans, it.nf || norm) : 0;
+    const x = 6 + prog * room;
+    horse.style.left = x + 'px';
     const del = len < lastLen;
     horse.classList.remove('hop', 'shake'); void horse.offsetWidth;
     horse.classList.add(del ? 'shake' : 'hop');
@@ -319,13 +354,13 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       const fx = document.createElement('span');
       fx.className = 'fx';
       fx.textContent = del ? '💨' : any(['⭐','💖','🎈','🌈','✨','🍀','🦄','🥕','🎀','🐸']);
-      fx.style.left = (6 + (len * 30) % room + 14) + 'px';
+      fx.style.left = (x + 14) + 'px';
       buddy.appendChild(fx);
       setTimeout(() => fx.remove(), 950);
       if (!del && len % 6 === 0){
         const w = document.createElement('span');
         w.className = 'fxword'; w.textContent = any(['Hui!','Super!','Weiter!','Tipp tipp!','Wow!']);
-        w.style.left = (20 + (len * 30) % room) + 'px';
+        w.style.left = Math.min(x + 20, buddy.clientWidth - 90) + 'px';
         buddy.appendChild(w); setTimeout(() => w.remove(), 1050);
       }
     }
@@ -610,7 +645,264 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     else { $('next').classList.remove('hidden'); $('next').focus(); }
   }
 
+  /* ---------- Mathe: Zahlenraum bis 1000 (Fit für die Mathe-Arbeit) ---------- */
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const fmtEUR = c => Math.floor(c / 100) + ',' + String(c % 100).padStart(2, '0');       // 371 → 3,71
+  // Beträge: 3 € 71 ct, 371 ct und 3,71 € (jeweils genau diese Schreibweise verlangen)
+  const amtForms = c => ({ mix: Math.floor(c / 100) + ' € ' + (c % 100) + ' ct', ct: c + ' ct', eur: fmtEUR(c) + ' €' });
+  const nfStrict = s => s.toLowerCase().replace(/\s+/g, '').replace(/euro/g, '€').replace(/\./g, ',');
+  // großzügig: versteht alle Schreibweisen und liefert Cent
+  function parseAmount(s){
+    s = s.toLowerCase().replace(/euro/g, '€').replace(/cent/g, 'ct').replace(/\s+/g, '');
+    let m;
+    if ((m = s.match(/^(\d+)€(\d+)(ct)?$/))) return +m[1] * 100 + +m[2];
+    if ((m = s.match(/^(\d+)[,.](\d{1,2})€?$/))) return +m[1] * 100 + +(m[2].length === 1 ? m[2] + '0' : m[2]);
+    if ((m = s.match(/^(\d+)ct$/))) return +m[1];
+    if ((m = s.match(/^(\d+)€$/))) return +m[1] * 100;
+    if ((m = s.match(/^(\d+)$/))) return +m[1];
+    return NaN;
+  }
+  const nfAmount = s => String(parseAmount(s));
+  const nfInt = s => s.replace(/\s+/g, '');
+
+  const eq = (a, op, b, c, gap) => '<div class="eq">' + a + ' ' + op + ' ' + (gap === 'b' ? '<span class="blank">?</span>' : b) + ' = ' + (gap === 'c' ? '<span class="blank">?</span>' : c) + '</div>';
+  function numTask(prompt, visual, ans, extra){
+    return Object.assign({ kind: 'word', numeric: true, prompt, topic: 'Mathe', visual, say: [], items: [{ ans: [String(ans)], show: String(ans), nf: nfInt, ok: false }] }, extra || {});
+  }
+
+  /* --- Zahlenstrahl (SVG) --- */
+  function numberLineSVG(a, major, minor, mark){
+    const b = a + major * 4, X = v => 30 + (v - a) / (b - a) * 500;
+    let s = '<svg class="nl" viewBox="0 0 560 120" role="img" aria-label="Zahlenstrahl"><line x1="14" y1="78" x2="546" y2="78" stroke="#4a3b5c" stroke-width="3"/>';
+    for (let v = a; v <= b; v += minor){
+      const big = (v - a) % major === 0, mid = !big && (v - a) % (major / 2) === 0;
+      s += '<line x1="' + X(v) + '" y1="' + (78 - (big ? 18 : mid ? 12 : 7)) + '" x2="' + X(v) + '" y2="78" stroke="#4a3b5c" stroke-width="' + (big ? 3 : 1.5) + '"/>';
+      if (big) s += '<text x="' + X(v) + '" y="108" text-anchor="middle" font-size="19" fill="#4a3b5c">' + v + '</text>';
+    }
+    const x = X(mark);
+    s += '<path d="M' + x + ' 76 l-9 -22 h18z" fill="#e0527a"/><rect x="' + (x - 24) + '" y="6" width="48" height="30" rx="6" fill="#fff" stroke="#e0527a" stroke-width="3"/><text x="' + x + '" y="28" text-anchor="middle" font-size="20" fill="#e0527a">?</text></svg>';
+    return s;
+  }
+  function strahlTask(hundred){
+    const major = hundred ? 100 : 10, minor = hundred ? 10 : 1;
+    const a = hundred ? ri(1, 5) * 100 : ri(10, 95) * 10;
+    let mark;
+    do { mark = a + (hundred ? ri(1, 39) * 10 : ri(1, 39)); } while ((mark - a) % major === 0);
+    return numTask('Welche Zahl gehört in das Kästchen? ' + (hundred ? 'Der Zahlenstrahl geht in Hunderterschritten.' : 'Der Zahlenstrahl geht in Zehnerschritten.'),
+      numberLineSVG(a, major, minor, mark), mark);
+  }
+
+  /* --- Tabelle: Vorgänger, Nachfolger, Nachbarzehner, Nachbarhunderter --- */
+  function tabTask(which){
+    let n;
+    do { n = ri(101, 998); } while (n % 10 < 2 || n % 10 > 8);
+    const cells = [Math.floor(n / 100) * 100, Math.floor(n / 10) * 10, n - 1, n, n + 1, Math.floor(n / 10) * 10 + 10, Math.floor(n / 100) * 100 + 100];
+    const heads = ['NH', 'NZ', 'V', 'Zahl', 'N', 'NZ', 'NH'];
+    const idx = { V: 2, N: 4, NZ: ri(0, 1) ? 5 : 1, NH: ri(0, 1) ? 6 : 0 }[which];
+    const html = '<table class="tab"><tr>' + heads.map(x => '<th>' + x + '</th>').join('') + '</tr><tr>' +
+      cells.map((v, i) => '<td' + (i === idx ? ' class="hole">?' : '>' + v) + '</td>').join('') + '</tr></table>' +
+      '<p class="legend">NH = Nachbarhunderter · NZ = Nachbarzehner · V = Vorgänger · N = Nachfolger</p>';
+    return numTask('Ergänze die Tabelle: Welche Zahl gehört in das Feld mit dem Fragezeichen?', html, cells[idx]);
+  }
+
+  /* --- Vor und zurück zum Nachbarhunderter / Nachbarzehner --- */
+  function nachbarTask(hundred, plus){
+    const step = hundred ? 100 : 10;
+    let n, d;
+    if (hundred){ n = ri(1, 9) * 100 + ri(1, 9) * 10; d = plus ? 100 - n % 100 : n % 100; }
+    else { n = ri(10, 99) * 10 + ri(1, 9); d = plus ? 10 - n % 10 : n % 10; }
+    const res = plus ? n + d : n - d;
+    const gap = ri(0, 3) ? 'b' : 'c';              // meistens fehlt die Zahl in der Mitte
+    return numTask(hundred ? 'Vor und zurück zum Nachbarhunderter. Welche Zahl fehlt?' : 'Vor und zurück zum Nachbarzehner. Welche Zahl fehlt?',
+      eq(n, plus ? '+' : '−', d, res, gap), gap === 'b' ? d : res);
+  }
+
+  /* --- Zahlenrätsel --- */
+  function raetselTask(){
+    const k = ri(1, 3);
+    if (k === 1){
+      const a = ri(1, 4), b = ri(0, 9);
+      return numTask('Wie heißt die Zahl?', '<p class="riddle">Die Zahl hat ' + a + ' Zehner und ' + b + ' Einer. Sie hat doppelt so viele Hunderter wie Zehner.</p>', 2 * a * 100 + a * 10 + b);
+    }
+    if (k === 2){
+      const a = ri(1, 4) * 2;
+      return numTask('Wie heißt die Zahl?', '<p class="riddle">Die Zahl hat ' + a + ' Zehner und halb so viele Einer. Sie hat einen Hunderter mehr als Zehner.</p>', (a + 1) * 100 + a * 10 + a / 2);
+    }
+    const h = ri(2, 9), e = ri(1, h - 1);
+    return numTask('Wie heißt die Zahl?', '<p class="riddle">Die Zahl hat zwei gleiche Stellen. Sie hat ' + e + ' Einer. Sie liegt zwischen ' + h * 100 + ' und ' + (h * 100 + (e + 1) * 10) + '.</p>', h * 100 + e * 10 + e);
+  }
+
+  /* --- Beträge: drei Schreibweisen, Sparschwein, ordnen --- */
+  function euroFormTask(){
+    const c = ri(101, 999);
+    const f = amtForms(c), keys = ['mix', 'ct', 'eur'], from = any(keys), to = any(keys.filter(k => k !== from));
+    const names = { mix: 'so: 3 € 71 ct', ct: 'so: 371 ct', eur: 'so: 3,71 €' };
+    return numTask('Schreibe den Betrag auf eine andere Weise, ' + names[to] + '.', '<div class="eq">' + f[from] + '</div>', f[to], { numeric: false,
+      items: [{ ans: [f[to]], show: f[to], nf: nfStrict, ok: false }] });
+  }
+  const COIN_COL = { 5: '#c9814a', 10: '#d9a441', 20: '#d9a441', 50: '#d9a441', 100: '#c8cdd6', 200: '#c8cdd6' };
+  function piggySVG(coins){
+    let s = '<svg class="piggy" viewBox="0 0 300 170" role="img" aria-label="Sparschwein mit Münzen"><ellipse cx="150" cy="100" rx="120" ry="62" fill="#f7b7c9" stroke="#c76b8a" stroke-width="3"/>' +
+      '<ellipse cx="40" cy="95" rx="22" ry="20" fill="#f4a0b8" stroke="#c76b8a" stroke-width="3"/><circle cx="34" cy="92" r="3" fill="#7a3b50"/><circle cx="46" cy="92" r="3" fill="#7a3b50"/>' +
+      '<circle cx="62" cy="72" r="4" fill="#7a3b50"/><path d="M62 54 l-10 -22 l22 10z" fill="#f4a0b8" stroke="#c76b8a" stroke-width="3"/>' +
+      '<rect x="105" y="130" width="22" height="30" rx="6" fill="#f4a0b8" stroke="#c76b8a" stroke-width="3"/><rect x="190" y="130" width="22" height="30" rx="6" fill="#f4a0b8" stroke="#c76b8a" stroke-width="3"/>' +
+      '<path d="M268 86 q22 -10 14 -28 q-6 -10 -16 -2" fill="none" stroke="#c76b8a" stroke-width="5" stroke-linecap="round"/>';
+    const pos = [[85, 95], [125, 70], [165, 100], [205, 72], [235, 105], [140, 125]];
+    coins.forEach((v, i) => {
+      const [x, y] = pos[i], r = v >= 100 ? 21 : v >= 50 ? 19 : 16;
+      s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + COIN_COL[v] + '" stroke="#7d6a4a" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 5) + '" text-anchor="middle" font-size="' + (v >= 100 ? 17 : 14) + '" font-weight="700" fill="#4a3b5c">' + (v >= 100 ? v / 100 : v) + '</text>';
+    });
+    return s + '</svg><p class="legend">Münzen mit 1 und 2 sind Euro, alle anderen sind Cent.</p>';
+  }
+  function sparTask(){
+    const vals = [5, 10, 20, 50, 100, 200], n = ri(4, 6), coins = [];
+    for (let i = 0; i < n; i++) coins.push(any(vals));
+    const sum = coins.reduce((a, b) => a + b, 0);
+    return numTask('Wie viel Geld ist im Sparschwein? Schreibe den Betrag, zum Beispiel 3,71 €.', piggySVG(coins), fmtEUR(sum) + ' €', { numeric: false,
+      items: [{ ans: [String(sum)], show: fmtEUR(sum) + ' € (' + sum + ' ct)', nf: nfAmount, ok: false }] });
+  }
+  function ordnenTask(){
+    const forms = ['mix', 'ct', 'eur'];
+    const set = new Set();
+    while (set.size < 4) set.add(ri(101, 999));
+    const cs = [...set], small = ri(0, 1) === 0;
+    const sorted = cs.slice().sort((x, y) => x - y), target = small ? sorted[0] : sorted[3];
+    const opts = shuffle(cs.map(c => ({ c, t: amtForms(c)[any(forms)] })));
+    return { kind: 'choice', prompt: 'Welcher Betrag ist der ' + (small ? 'kleinste' : 'größte') + '?', topic: 'Mathe', visual: '<p class="legend">Achtung: Die Beträge sind verschieden aufgeschrieben.</p>',
+      options: opts.map(o => o.t), correct: opts.findIndex(o => o.c === target), correctText: opts.find(o => o.c === target).t + ' (' + fmtEUR(target) + ' €)', say: [], hasAudio: false, items: [] };
+  }
+
+  /* --- Körper --- */
+  const BODIES = {
+    'Würfel': '<polygon points="60,10 100,30 60,50 20,30" fill="#9ad0f5"/><polygon points="20,30 60,50 60,95 20,75" fill="#6fb3e8"/><polygon points="60,50 100,30 100,75 60,95" fill="#4f95d0"/>',
+    'Quader': '<polygon points="30,18 108,18 84,38 6,38" fill="#f6c78a"/><polygon points="6,38 84,38 84,92 6,92" fill="#eca85c"/><polygon points="84,38 108,18 108,72 84,92" fill="#d98c3c"/>',
+    'Kugel': '<defs><radialGradient id="kg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffd0e0"/><stop offset="1" stop-color="#e0527a"/></radialGradient></defs><circle cx="60" cy="54" r="42" fill="url(#kg)"/>',
+    'Kegel': '<polygon points="60,8 100,86 20,86" fill="#a98ae0"/><polygon points="60,8 100,86 60,96" fill="#8a67cf"/><ellipse cx="60" cy="86" rx="40" ry="11" fill="#c2a9ee"/>',
+    'Pyramide': '<polygon points="60,10 14,84 72,98" fill="#f2d56b"/><polygon points="60,10 72,98 108,74" fill="#d9b43c"/>',
+    'Zylinder': '<rect x="22" y="26" width="76" height="58" fill="#7fd1a0"/><ellipse cx="60" cy="84" rx="38" ry="12" fill="#5fb883"/><ellipse cx="60" cy="26" rx="38" ry="12" fill="#a7e6c1"/>'
+  };
+  const bodySVG = name => '<svg class="body" viewBox="0 0 120 108" role="img" aria-label="Körper">' + BODIES[name] + '</svg>';
+  function koerperTask(){
+    const names = Object.keys(BODIES), name = any(names);
+    const opts = shuffle([name, ...shuffle(names.filter(x => x !== name)).slice(0, 3)]);
+    return { kind: 'choice', prompt: 'Welcher Körper ist es?', topic: 'Mathe', visual: bodySVG(name), options: opts, correct: opts.indexOf(name), correctText: name, say: [], hasAudio: false, items: [] };
+  }
+
+  /* --- Würfelnetze: Würfel „abrollen“ und prüfen, ob alle 6 Seiten verschieden sind --- */
+  function isCubeNet(cells){
+    const key = (r, c) => r + ',' + c, set = new Map(cells.map(([r, c]) => [key(r, c), [r, c]]));
+    const seen = new Set(), faces = new Set();
+    const start = cells[0];
+    const q = [[start, { top: 0, bottom: 1, north: 2, south: 3, east: 4, west: 5 }]];
+    seen.add(key(...start));
+    while (q.length){
+      const [[r, c], d] = q.shift();
+      faces.add(d.bottom);
+      [[-1, 0], [1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+        const k = key(r + dr, c + dc);
+        if (!set.has(k) || seen.has(k)) return;
+        seen.add(k);
+        let n;
+        if (dr === -1) n = { top: d.south, north: d.top, bottom: d.north, south: d.bottom, east: d.east, west: d.west };
+        else if (dr === 1) n = { top: d.north, south: d.top, bottom: d.south, north: d.bottom, east: d.east, west: d.west };
+        else if (dc === 1) n = { top: d.west, east: d.top, bottom: d.east, west: d.bottom, north: d.north, south: d.south };
+        else n = { top: d.east, west: d.top, bottom: d.west, east: d.bottom, north: d.north, south: d.south };
+        q.push([[r + dr, c + dc], n]);
+      });
+    }
+    return faces.size === 6;
+  }
+  function randomHexomino(){
+    const cells = [[0, 0]], has = (r, c) => cells.some(([a, b]) => a === r && b === c);
+    while (cells.length < 6){
+      const [r, c] = any(cells), [dr, dc] = any([[-1, 0], [1, 0], [0, 1], [0, -1]]);
+      if (!has(r + dr, c + dc)) cells.push([r + dr, c + dc]);
+    }
+    const mr = Math.min(...cells.map(x => x[0])), mc = Math.min(...cells.map(x => x[1]));
+    return cells.map(([r, c]) => [r - mr, c - mc]);
+  }
+  const netKey = cells => cells.map(x => x.join(',')).sort().join(';');
+  function netSVG(cells){
+    const w = Math.max(...cells.map(x => x[1])) + 1, h = Math.max(...cells.map(x => x[0])) + 1, u = 26;
+    return '<svg class="net" viewBox="0 0 ' + (w * u + 4) + ' ' + (h * u + 4) + '" style="width:' + Math.min(150, w * 36) + 'px" role="img" aria-label="Netz">' +
+      cells.map(([r, c]) => '<rect x="' + (2 + c * u) + '" y="' + (2 + r * u) + '" width="' + u + '" height="' + u + '" fill="#cfe8ff" stroke="#4a3b5c" stroke-width="2"/>').join('') + '</svg>';
+  }
+  function netzTask(){
+    let good = null; const bad = [];
+    for (let i = 0; i < 500 && (!good || bad.length < 2); i++){
+      const c = randomHexomino(), ok = isCubeNet(c);
+      if (ok && !good) good = c;
+      else if (!ok && bad.length < 2 && !bad.some(b => netKey(b) === netKey(c))) bad.push(c);
+    }
+    const all = shuffle([{ c: good, ok: true }, { c: bad[0], ok: false }, { c: bad[1], ok: false }]);
+    return { kind: 'choice', prompt: 'Welches ist ein Würfelnetz? Man kann es zu einem Würfel falten.', topic: 'Mathe', visual: '',
+      options: all.map((o, i) => '<span class="netlab">' + 'ABC'[i] + '</span>' + netSVG(o.c)), correct: all.findIndex(o => o.ok), correctText: 'Netz ' + 'ABC'[all.findIndex(o => o.ok)],
+      say: [], hasAudio: false, items: [] };
+  }
+
+  /* --- Geld legen: Scheine und Münzen --- */
+  const DENOMS = [200, 100, 50, 20, 10, 5, 2, 1];
+  function geldTask(){
+    const target = ri(1, 9) * 100 + any([0, 0, 1, 2, 3, 5, 7, 10, 12, 15, 21, 30, 50]);
+    return { kind: 'money', prompt: 'Lege den Betrag mit Scheinen und Münzen.', topic: 'Mathe', target, counts: {}, say: [], items: [] };
+  }
+  const moneyTotal = t => DENOMS.reduce((a, d) => a + d * (t.counts[d] || 0), 0);
+  function moneySolution(t){
+    let r = t.target; const parts = [];
+    DENOMS.forEach(d => { const n = Math.floor(r / d); if (n){ parts.push(n + ' × ' + d + ' €'); r -= n * d; } });
+    return parts.join(' + ');
+  }
+  function renderMoney(t){
+    const note = d => d >= 5 ? '<span class="mnote n' + d + '">' + d + ' €</span>' : '<span class="mcoin c' + d + '">' + d + '</span>';
+    $('inputs').innerHTML = '<p class="need">Lege <b>' + t.target + ' €</b>. Tippe auf + und −.</p><div class="mtotal" id="mtotal">0 €</div>' +
+      '<div class="mgrid">' + DENOMS.map(d => '<div class="mcard">' + note(d) + '<div class="mctl"><button type="button" data-d="' + d + '" data-s="-1" aria-label="weniger">−</button><b id="mc' + d + '">0</b><button type="button" data-d="' + d + '" data-s="1" aria-label="mehr">+</button></div></div>').join('') + '</div>';
+    $('inputs').querySelectorAll('.mctl button').forEach(b => b.addEventListener('click', () => {
+      if (S.answered) return;
+      const d = +b.dataset.d;
+      t.counts[d] = Math.max(0, (t.counts[d] || 0) + +b.dataset.s);
+      $('mc' + d).textContent = t.counts[d];
+      $('mtotal').textContent = moneyTotal(t) + ' €';
+    }));
+  }
+  function finishMoney(ok){
+    const t = S.task;
+    S.answered = true; S.count++; renderDots();
+    $('check').classList.add('hidden'); $('reveal').classList.add('hidden');
+    $('inputs').querySelectorAll('.mctl button').forEach(b => { b.disabled = true; });
+    $('card').className = 'card ' + (ok ? 'ok' : 'hint');
+    $('msg').textContent = ok ? 'Richtig! ✓' : 'Schau genau hin:';
+    $('answers').textContent = ok ? moneyTotal(t) + ' €' : t.target + ' € = ' + moneySolution(t);
+    if (ok) S.timer = setTimeout(afterFeedback, 2200);
+    else { $('next').classList.remove('hidden'); $('next').focus(); }
+  }
+  function checkMoney(){
+    const t = S.task, sum = moneyTotal(t);
+    if (!sum){ $('msg').textContent = 'Lege zuerst etwas hin 🙂'; return; }
+    S.tries++;
+    if (sum === t.target) finishMoney(true);
+    else if (S.tries < 2){
+      $('card').classList.add('hint');
+      $('msg').textContent = 'Fast! Du hast ' + sum + ' €, es ' + (sum < t.target ? 'fehlen noch ' + (t.target - sum) : 'sind ' + (sum - t.target) + ' zu viel') + ' € 🌈';
+    } else showSolution();
+  }
+
+  /* --- Aufgabenarten der Reihe nach mischen (jede kommt dran, bevor sich eine wiederholt) --- */
+  const MATHE_TYPES = {
+    strahl100: () => strahlTask(true), strahl10: () => strahlTask(false),
+    tabV: () => tabTask('V'), tabN: () => tabTask('N'), tabNZ: () => tabTask('NZ'), tabNH: () => tabTask('NH'),
+    nh_plus: () => nachbarTask(true, true), nh_minus: () => nachbarTask(true, false),
+    nz_plus: () => nachbarTask(false, true), nz_minus: () => nachbarTask(false, false),
+    koerper: koerperTask, netz: netzTask, euroform: euroFormTask, spar: sparTask, ordnen: ordnenTask, geld: geldTask, raetsel: raetselTask
+  };
+  function makeMathe(){
+    const id = drawFrom('mathe', Object.keys(MATHE_TYPES));
+    const t = MATHE_TYPES[id]();
+    t.deckMode = 'mathe'; t.deckId = id;
+    return t;
+  }
+
   function makeTask(){
+    if (S.lang === 'mathe') return makeMathe();
     if (S.lang === 'wald') return makeWald();
     if (S.lang === 'en2') return makeChoice();
     if (S.lang === 'dik'){
@@ -874,7 +1166,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     const t = S.task;
     $('prompt').textContent = t.prompt;
     $('topic').textContent = t.topic || '';
-    const numeric = (t.kind === 'digit' || t.kind === 'phone');
+    const numeric = (t.kind === 'digit' || t.kind === 'phone' || t.numeric);
     if (t.kind === 'choice'){
       $('inputs').innerHTML = '<div class="visual">' + t.visual + '</div><div class="choices">' +
         t.options.map((o, i) => '<button class="choice" data-i="' + i + '" type="button">' + o + '</button>').join('') + '</div>';
@@ -885,6 +1177,8 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       'aria-label="Antwort ' + (i + 1) + '">'
     ).join('');
     if (t.kind === 'multi') renderMulti(t);
+    if (t.kind === 'money') renderMoney(t);
+    else if (t.kind === 'word' && t.visual) $('inputs').insertAdjacentHTML('afterbegin', '<div class="visual">' + t.visual + '</div>');
     const sp = speakMode();
     if (sp && t.kind === 'multi') renderWaldSpeak(t);
     else if (sp){
@@ -899,7 +1193,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     $('msg').textContent = '';
     $('answers').textContent = '';
     $('check').classList.toggle('hidden', sp || t.kind === 'choice');
-    $('replay').classList.toggle('hidden', t.kind === 'choice' && !t.hasAudio);
+    $('replay').classList.toggle('hidden', (t.kind === 'choice' && !t.hasAudio) || !(t.say && t.say.length));
     $('next').classList.add('hidden');
     $('reveal').classList.remove('hidden');   // Lösung ist immer abrufbar
     $('hearEn').classList.add('hidden');
@@ -908,6 +1202,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     setReady(false); clearTimeout(readyTimer); lastLen = 0;
     $('buddy').classList.toggle('hidden', !(t.kind === 'word' && !sp));
     $('bhorse').style.left = '6px';
+    $('buddy').classList.remove('win');
     renderDots();
     const first = $('inp0');
     if (first && !sp){ setTimeout(focusInput, 100); setTimeout(focusInput, 600); }
@@ -951,6 +1246,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
   function showSolution(){
     const t = S.task;
     if (t.kind === 'multi'){ if (!S.answered) finishMulti(false); return; }
+    if (t.kind === 'money'){ if (!S.answered) finishMoney(false); return; }
     if (t.kind === 'choice'){
       S.answered = true;
       $('inputs').querySelectorAll('.choice').forEach((b, i) => {
@@ -990,6 +1286,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
     setReady(false); clearTimeout(readyTimer);
     if (S.answered || !S.task || S.task.kind === 'choice') return;
     if (S.task.kind === 'multi'){ checkMulti(); return; }
+    if (S.task.kind === 'money'){ checkMoney(); return; }
     const t = S.task;
     const sp = speakMode();
     if (sp && !$('inp0').value) return;
@@ -1013,6 +1310,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       $('reveal').classList.add('hidden');
       $('card').classList.add('ok');
       $('msg').textContent = 'Richtig! ✓';
+      { const b = $('buddy'); b.classList.remove('win'); void b.offsetWidth; b.classList.add('win'); $('bhorse').style.left = (6 + Math.max(40, b.clientWidth - 64)) + 'px'; }
       $('meterfill').style.width = '100%'; $('meterfill').style.background = 'hsl(130,75%,55%)';
       if (S.lang === 'de') $('answers').textContent = t.items[0].show;   // Artikel zeigen
       S.timer = setTimeout(afterFeedback, S.lang === 'de' ? 2400 : 1600);
@@ -2430,7 +2728,7 @@ window.AUDIO={"de": {"schwarz": "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAO
       S.speakArea = S.mode === 'speak';
       S.count = 0;
       S.lastKey = '';
-      $('langlabel').textContent = { de: '🇩🇪 Deutsch', dik: '📝 Diktat', en: '🇬🇧 Englisch', en2: '🌈 Englisch entdecken', wald: '🌲 Wald-Quiz' }[S.lang] + (S.mode === 'speak' ? ' (Sprechen)' : '');
+      $('langlabel').textContent = { mathe: '🔢 Mathe', de: '🇩🇪 Deutsch', dik: '📝 Diktat', en: '🇬🇧 Englisch', en2: '🌈 Englisch entdecken', wald: '🌲 Wald-Quiz' }[S.lang] + (S.mode === 'speak' ? ' (Sprechen)' : '');
       show('s-ex');
       nextTask();
     });
