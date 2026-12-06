@@ -1569,11 +1569,12 @@ window.AUDIO={"de": {"Acht": "data:audio/mpeg;base64,//NkxAAAAANIAAAAAExBTUVVVVV
   }
   function SPR_horse(x, y, s, t, air, tilt){
     // schlankes Pferd mit Reiterin von hinten
-    const g = Math.sin(t * 14), up = air ? -34 * s : Math.abs(g) * 7 * s;
-    shadow(x, y, 54 - (air ? 10 : 0), s);
-    ctx.save(); ctx.translate(x, y - up); ctx.rotate(tilt);
+    // air: 0 = am Boden, bis 1 = oberster Punkt des Sprungs
+    const g = Math.sin(t * 14), up = air > 0 ? air * 78 * s : Math.abs(g) * 7 * s;
+    shadow(x, y, 54 - air * 18, s * (1 - air * .25));
+    ctx.save(); ctx.translate(x, y - up); ctx.rotate(tilt - air * .1);
     [[-17, g], [17, -g]].forEach(([dx, ph]) => {
-      const lift = air ? 18 : Math.max(0, ph) * 22;
+      const lift = air > 0 ? 20 + air * 14 : Math.max(0, ph) * 22;
       rrect(dx * s - 9 * s, -58 * s, 18 * s, (58 - lift * .5) * s, 8 * s, '#7a4a28');
       rrect(dx * s - 8 * s, -(14 + lift) * s, 16 * s, 16 * s, 4 * s, '#2b1d14');
     });
@@ -1776,7 +1777,7 @@ window.AUDIO={"de": {"Acht": "data:audio/mpeg;base64,//NkxAAAAANIAAAAAExBTUVVVVV
     goodWords: ['Mmh!', 'Lecker!', 'Super!', 'Prima!'], badWords: ['Platsch!', 'Huch!', 'Hoppla!'],
     theme: { sky: [[0, '#7ec8ff'], [.7, '#cfeaff'], [1, '#fff3d6']], sun: [150, 100, '#fff0a0'], fog: '#eaf6ff', hills: [{ col: '#9cc6a0', h: 64, f: 140 }, { col: '#7db582', h: 40, f: 90 }, { col: '#5ea66c', h: 22, f: 60 }],
       grassA: '#6cc04a', grassB: '#62b543', roadA: '#d9b27a', roadB: '#cfa66e', rumbleA: '#8fd16a', rumbleB: '#7fc45a', lane: 'rgba(0,0,0,0)' },
-    player(x, y, tilt){ SPR_horse(x, y + 6, .86, G.t * (G.boost > 0 ? 1.5 : 1), G.jt > 0, tilt); }
+    player(x, y, tilt){ SPR_horse(x, y + 6, .86, G.t * (G.boost > 0 ? 1.5 : 1), G.jt > 0 ? Math.sin(Math.PI * (1 - G.jt / GALLOP_CFG.jumpT)) : 0, tilt); }
   };
   const SLEIGH_CFG = {
     id: 'sleigh', emoji: '🛷', title: 'Schlittenfahrt!', label: 'Geschenke', speed: 480, curve: 1.1, jump: false,
